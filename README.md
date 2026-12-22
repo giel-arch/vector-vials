@@ -70,6 +70,16 @@ Run the tests (Node 20+):
 npm test
 ```
 
+Reproduce `docs/screenshot.png` with Playwright (uses the real app, a captured
+embedding fixture for the `king − man + woman` daily puzzle, and stubbed account
+responses so the connect widget renders signed in without a secret):
+
+```sh
+npm install --no-save playwright@1.49.1
+npx playwright install chromium
+npm run screenshot
+```
+
 ## Repository layout
 
 ```text
