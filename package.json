@@ -6,7 +6,8 @@
     "description": "A daily word-alchemy game whose rules come from Pollinations embeddings.",
     "scripts": {
         "start": "node scripts/serve.mjs",
-        "test": "node --test test/*.test.js"
+        "test": "node --test test/*.test.js",
+        "screenshot": "node scripts/screenshot.mjs"
     },
     "license": "MIT"
 }

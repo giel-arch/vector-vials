@@ -27,6 +27,41 @@
     --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
+/* Theme the official <polli-connect> widget for this dark header and menu. */
+:root,
+[data-theme="accent"] {
+    --polli-font-body: var(--font-sans);
+    --polli-color-text-strong: #eefaf2;
+    --polli-color-text-display: #f5fff9;
+    --polli-color-text-base: #c6dccf;
+    --polli-color-text-muted: #9cb6a9;
+    --polli-color-text-soft: #8aa497;
+    --polli-color-fill: #7df3b9;
+    --polli-color-fill-hover: #a4f8cd;
+    --polli-color-on-fill: #061a11;
+    --polli-color-honey: #ffd273;
+    --polli-color-app-bg: #06100d;
+    --polli-color-surface-opaque: #0e1d18;
+    --polli-color-surface-block: #13281f;
+    --polli-color-surface-menu: #10221b;
+    --polli-color-surface-translucent: rgba(14, 29, 24, 0.92);
+    --polli-color-border: rgba(191, 238, 214, 0.24);
+    --polli-color-divider: rgba(191, 238, 214, 0.14);
+    --polli-color-bg-pale: rgba(111, 242, 176, 0.14);
+    --polli-color-bg-quiet: rgba(111, 242, 176, 0.1);
+    --polli-color-bg-subtle: rgba(111, 242, 176, 0.1);
+    --polli-color-bg-hover: rgba(111, 242, 176, 0.18);
+    --polli-color-bg-active: rgba(111, 242, 176, 0.24);
+    --polli-color-fill-wash: rgba(111, 242, 176, 0.3);
+    --polli-color-focus: #ffd273;
+    --polli-color-paid-deep: #ffd273;
+    --polli-color-paid-pale: rgba(255, 210, 115, 0.16);
+    --polli-color-paid-soft: rgba(255, 210, 115, 0.28);
+    --polli-color-tier-deep: #8cf3c0;
+    --polli-color-tier-pale: rgba(111, 242, 176, 0.16);
+    --polli-color-tier-soft: rgba(111, 242, 176, 0.28);
+}
+
 *,
 *::before,
 *::after {
