@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Vector Vials — daily semantic alchemy</title>
+        <meta
+            name="description"
+            content="A daily word-alchemy game whose rules come from embeddings. Mix a vector formula, brew a word and land on the target using Pollinations."
+        />
+        <meta name="theme-color" content="#07120f" />
+        <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+        <link rel="stylesheet" href="styles.css" />
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.54/dist/connect.js"
+        ></script>
+        <script type="module" src="app.js"></script>
+    </head>
+    <body>
+        <div class="ambient" aria-hidden="true">
+            <div class="orb orb-a"></div>
+            <div class="orb orb-b"></div>
+            <div class="orb orb-c"></div>
+            <div class="grain"></div>
+        </div>
+
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="./" aria-label="Vector Vials home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" role="presentation">
+                            <path
+                                d="M26 12h12M28 12v14L17 45a6 6 0 0 0 5 9h20a6 6 0 0 0 5-9L36 26V12"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                            <path
+                                d="M22 40h20l4 7a4 4 0 0 1-3 5H21a4 4 0 0 1-3-5z"
+                                fill="currentColor"
+                                opacity="0.9"
+                            />
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <strong>Vector Vials</strong>
+                        <small>daily semantic alchemy</small>
+                    </span>
+                </a>
+
+                <div class="connect-wrap">
+                    <polli-connect
+                        id="connect"
+                        budget="0.5"
+                        expiry="7"
+                        models="openai/text-embedding-3-small"
+                        label="Connect Pollinations"
+                    ></polli-connect>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell">
+            <section class="hero" aria-labelledby="hero-title">
+                <p class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Today's formula
+                    <span class="eyebrow-date" id="date-label"></span>
+                </p>
+                <h1 id="hero-title">
+                    Brew the word <span>vectors</span> point to.
+                </h1>
+                <p class="lede">
+                    Every clue is a tiny piece of vector arithmetic. Pollinations
+                    turns words into embeddings; cosine similarity tells you how
+                    close your brew lands.
+                </p>
+            </section>
+
+            <div class="board-layout">
+                <section class="card puzzle-card" aria-labelledby="formula-heading">
+                    <div class="puzzle-head">
+                        <div
+                            class="mode-tabs"
+                            role="tablist"
+                            aria-label="Game mode"
+                        >
+                            <button
+                                id="daily-tab"
+                                class="mode-tab is-active"
+                                type="button"
+                                role="tab"
+                                aria-selected="true"
+                                aria-controls="puzzle-panel"
+                            >
+                                Daily
+                            </button>
+                            <button
+                                id="practice-tab"
+                                class="mode-tab"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="puzzle-panel"
+                            >
+                                Practice
+                            </button>
+                        </div>
+                        <span class="pill" id="mode-badge"></span>
+                    </div>
+
+                    <div id="puzzle-panel" role="tabpanel" aria-labelledby="daily-tab">
+                        <div class="formula-block">
+                            <p class="formula-caption" id="formula-caption">
+                                Today's equation
+                            </p>
+                            <h2 id="formula-heading" class="formula" aria-live="polite"></h2>
+                            <p class="goal-line">
+                                <span class="goal-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" role="presentation">
+                                        <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                                        <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                                        <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                                    </svg>
+                                </span>
+                                Reach
+                                <strong id="target-strength">60%</strong>
+                                strength within
+                                <strong id="max-guesses">5</strong>
+                                brews.
+                            </p>
+                        </div>
+
+                        <div id="connect-banner" class="connect-banner" hidden>
+                            <span class="connect-banner-icon" aria-hidden="true">✦</span>
+                            <p>
+                                <strong>Connect Pollinations to start brewing.</strong>
+                                No API key to paste — the button above opens the
+                                consent screen and keeps your key in this tab.
+                            </p>
+                        </div>
+
+                        <div class="play-panel">
+                            <div id="empty-state" class="empty-state">
+                                <div class="cauldron" aria-hidden="true">
+                                    <div class="cauldron-steam">
+                                        <span></span><span></span><span></span>
+                                    </div>
+                                    <svg viewBox="0 0 140 100" role="presentation">
+                                        <ellipse cx="70" cy="88" rx="46" ry="7" fill="#000" opacity=".28" />
+                                        <path
+                                            d="M24 40h92l-8 34a18 18 0 0 1-18 14H50a18 18 0 0 1-18-14z"
+                                            fill="url(#potBody)"
+                                        />
+                                        <ellipse cx="70" cy="40" rx="46" ry="12" fill="#17352c" stroke="#6ff2b0" stroke-opacity=".5" stroke-width="2" />
+                                        <ellipse cx="70" cy="42" rx="36" ry="8" fill="url(#potion)" />
+                                        <circle cx="55" cy="39" r="3" fill="#d8fff0" opacity=".8" />
+                                        <circle cx="78" cy="44" r="2.2" fill="#d8fff0" opacity=".7" />
+                                        <circle cx="90" cy="38" r="1.6" fill="#d8fff0" opacity=".6" />
+                                        <path d="M26 52c-8 0-12 5-12 10s5 9 12 7M114 52c8 0 12 5 12 10s-5 9-12 7" fill="none" stroke="#9fb8ab" stroke-width="4" stroke-linecap="round" />
+                                        <defs>
+                                            <linearGradient id="potBody" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0" stop-color="#254a3d" />
+                                                <stop offset="1" stop-color="#10241d" />
+                                            </linearGradient>
+                                            <linearGradient id="potion" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0" stop-color="#36c98d" />
+                                                <stop offset="0.5" stop-color="#a7ffcf" />
+                                                <stop offset="1" stop-color="#ffd77a" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <p>
+                                    <strong>The cauldron is waiting.</strong>
+                                    Your first brew embeds the formula and your word
+                                    in one request.
+                                </p>
+                            </div>
+
+                            <ol
+                                id="guess-list"
+                                class="guess-list"
+                                aria-label="Your brews"
+                                aria-live="polite"
+                            ></ol>
+
+                            <form id="guess-form" class="guess-form" autocomplete="off" novalidate>
+                                <div class="guess-field">
+                                    <label for="guess-input" class="sr-only"
+                                        >Your word or short phrase</label
+                                    >
+                                    <input
+                                        id="guess-input"
+                                        name="guess"
+                                        type="text"
+                                        inputmode="text"
+                                        maxlength="40"
+                                        placeholder="Type a word or short phrase…"
+                                        aria-describedby="guess-help guess-error"
+                                        spellcheck="false"
+                                        autocomplete="off"
+                                        autocapitalize="none"
+                                    />
+                                    <button id="brew-button" class="btn primary" type="submit">
+                                        <span id="brew-label">Brew</span>
+                                        <span class="btn-spark" aria-hidden="true">✦</span>
+                                    </button>
+                                </div>
+                                <p id="guess-error" class="form-note error" role="alert" hidden></p>
+                                <p id="guess-help" class="form-note">
+                                    Letters, spaces, hyphens or apostrophes. Words
+                                    already in the formula stay in the cauldron.
+                                    Each brew is one embedding request billed to your
+                                    Pollinations balance.
+                                </p>
+                            </form>
+                        </div>
+
+                        <div id="result-panel" class="result-panel" hidden>
+                            <div id="result-halo" class="result-halo" aria-hidden="true">✦</div>
+                            <div class="result-copy">
+                                <p class="result-kicker" id="result-kicker"></p>
+                                <h3 id="result-title"></h3>
+                                <p id="result-body"></p>
+                            </div>
+                            <div class="result-actions">
+                                <button id="share-button" class="btn ghost" type="button">
+                                    Copy result
+                                </button>
+                                <button id="next-button" class="btn primary" type="button" hidden>
+                                    New practice formula
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="sidebar">
+                    <section class="card how-card" aria-labelledby="how-title">
+                        <h2 id="how-title">How the alchemy works</h2>
+                        <ol class="steps">
+                            <li>
+                                <span class="step-number">1</span>
+                                <div>
+                                    <strong>Mix the formula</strong>
+                                    <p>
+                                        Pollinations embeds the three words. The
+                                        target is the vector
+                                        <code>A − B + C</code>.
+                                    </p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="step-number">2</span>
+                                <div>
+                                    <strong>Brew a guess</strong>
+                                    <p>
+                                        Your word is embedded too, then compared
+                                        with the target using cosine similarity.
+                                    </p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="step-number">3</span>
+                                <div>
+                                    <strong>Reach the target</strong>
+                                    <p>
+                                        Land at or above the shown strength within
+                                        five brews. Nearby words can score just as
+                                        well as the reference brew — the vectors
+                                        decide.
+                                    </p>
+                                </div>
+                            </li>
+                        </ol>
+                        <p class="how-footnote">
+                            Daily formulas are the same for everyone and reset at
+                            00:00 UTC. Practice deals a random formula whenever
+                            you want another round.
+                        </p>
+                    </section>
+
+                    <section class="card ledger-card" aria-labelledby="ledger-title">
+                        <div class="ledger-head">
+                            <h2 id="ledger-title">Your tab</h2>
+                            <span class="status-chip" id="connection-chip">
+                                <span class="status-dot" id="status-dot"></span>
+                                <span id="status-label">Not connected</span>
+                            </span>
+                        </div>
+                        <p id="connection-status" class="connection-status">
+                            Use Connect Pollinations in the header to start. Your
+                            key is held in sessionStorage by the official
+                            <code>&lt;polli-connect&gt;</code> widget.
+                        </p>
+                        <dl class="ledger-list">
+                            <div>
+                                <dt>Model</dt>
+                                <dd><code>openai/text-embedding-3-small</code></dd>
+                            </div>
+                            <div>
+                                <dt>Billing</dt>
+                                <dd>Your own Pollinations balance or quest credit</dd>
+                            </div>
+                            <div>
+                                <dt>Cost</dt>
+                                <dd>Fractions of a cent per brew</dd>
+                            </div>
+                        </dl>
+                        <p class="fineprint">
+                            This page never sees a key you paste because there is
+                            nothing to paste. The widget runs Pollinations Pay's
+                            OAuth flow and hands the app a scoped key for this
+                            tab only.
+                        </p>
+                    </section>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <a
+                    class="badge-link"
+                    href="https://pollinations.ai/?ref=badge"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <img
+                        src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
+                        alt="Made with pollinations.ai"
+                        height="28"
+                    />
+                </a>
+                <p>
+                    Vector Vials · a community quest entry for
+                    <a
+                        href="https://github.com/pollinations/pollinations/issues/23936"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >#23936</a
+                    >
+                    · <a id="repo-link" href="https://github.com/giel-arch/vector-vials" target="_blank" rel="noopener noreferrer">source</a>
+                </p>
+            </div>
+        </footer>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+        <noscript>
+            <div class="noscript">
+                Vector Vials needs JavaScript to call the Pollinations embeddings
+                API.
+            </div>
+        </noscript>
+    </body>
+</html>

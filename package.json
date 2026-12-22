@@ -1,0 +1,12 @@
+{
+    "name": "vector-vials",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "A daily word-alchemy game whose rules come from Pollinations embeddings.",
+    "scripts": {
+        "start": "node scripts/serve.mjs",
+        "test": "node --test test/*.test.js"
+    },
+    "license": "MIT"
+}
