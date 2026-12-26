@@ -2,8 +2,10 @@ import {
     cleanWord,
     formatPercent,
     gradeFor,
+    msUntilNextUtcMidnight,
     pickDaily,
     resolveStatus,
+    utcDateKey,
     validateGuess,
 } from "./game-logic.js";
 import { MAX_GUESSES, MODEL, PUZZLES } from "./puzzles.js";
@@ -28,11 +30,13 @@ let apiKey = null;
 let busy = false;
 let uiError = "";
 let toastTimer = null;
-let todayKey = new Date().toISOString().slice(0, 10);
+let todayKey = utcDateKey();
 let dailyPuzzle = pickDaily(todayKey);
 let dailyState = loadDailyState(todayKey, dailyPuzzle);
 let practiceState = null;
 let guessListSignature = "";
+let rolloverTimer = null;
+let rolloverPending = false;
 const ingredientCache = new Map();
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -90,6 +94,40 @@ function saveDaily() {
     } catch {
         // The game still works when storage is unavailable (private mode, etc.).
     }
+}
+
+function applyDailyRollover() {
+    if (busy) {
+        rolloverPending = true;
+        return false;
+    }
+    rolloverPending = false;
+    const nextKey = utcDateKey();
+    if (nextKey === todayKey) return false;
+    todayKey = nextKey;
+    dailyPuzzle = pickDaily(todayKey);
+    dailyState = loadDailyState(todayKey, dailyPuzzle);
+    guessListSignature = "";
+    if (activeMode === "daily") {
+        uiError = "";
+        if (dom.guessInput) dom.guessInput.value = "";
+    }
+    if (dom.modeBadge) {
+        render();
+        if (activeMode === "daily") {
+            showToast("A new daily formula has arrived");
+        }
+    }
+    return true;
+}
+
+function scheduleDailyRollover() {
+    window.clearTimeout(rolloverTimer);
+    const delay = msUntilNextUtcMidnight(new Date()) + 1000;
+    rolloverTimer = window.setTimeout(() => {
+        applyDailyRollover();
+        scheduleDailyRollover();
+    }, delay);
 }
 
 function getActiveState() {
@@ -223,6 +261,7 @@ async function scoreGuess(state, word) {
 async function handleSubmit(event) {
     event.preventDefault();
     if (busy) return;
+    applyDailyRollover();
     const state = getActiveState();
     if (state.status !== "playing") return;
     const word = cleanWord(dom.guessInput.value);
@@ -257,6 +296,7 @@ async function handleSubmit(event) {
         );
     } finally {
         busy = false;
+        if (rolloverPending) applyDailyRollover();
         render();
         if (getActiveState() === state && state.status === "playing") {
             dom.guessInput.focus();
@@ -452,6 +492,7 @@ function render() {
     const state = getActiveState();
     const { puzzle } = state;
 
+    dom.dateLabel.textContent = formatDate(todayKey);
     dom.dailyTab.classList.toggle("is-active", activeMode === "daily");
     dom.practiceTab.classList.toggle("is-active", activeMode === "practice");
     dom.dailyTab.setAttribute(
@@ -494,7 +535,9 @@ function render() {
 }
 
 function switchMode(mode) {
-    if (busy || activeMode === mode) return;
+    if (busy) return;
+    applyDailyRollover();
+    if (activeMode === mode) return;
     activeMode = mode;
     uiError = "";
     dom.guessInput.value = "";
@@ -507,6 +550,7 @@ function switchMode(mode) {
 
 function dealPractice() {
     if (busy) return;
+    applyDailyRollover();
     activeMode = "practice";
     const previousId = practiceState?.puzzle.id ?? dailyState.puzzle.id;
     practiceState = newPracticeState(previousId);
@@ -542,6 +586,7 @@ async function copyText(text) {
 }
 
 async function shareDailyResult() {
+    applyDailyRollover();
     if (activeMode !== "daily" || dailyState.status === "playing") return;
     const state = dailyState;
     const marks = state.guesses
@@ -662,13 +707,17 @@ function bindEvents() {
     dom.practiceTab.addEventListener("click", () => switchMode("practice"));
     dom.shareButton.addEventListener("click", shareDailyResult);
     dom.nextButton.addEventListener("click", dealPractice);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) applyDailyRollover();
+    });
+    window.addEventListener("focus", () => applyDailyRollover());
 }
 
 function init() {
     cacheDom();
-    dom.dateLabel.textContent = formatDate(todayKey);
     bindEvents();
     render();
+    scheduleDailyRollover();
     setupConnect();
 }
 

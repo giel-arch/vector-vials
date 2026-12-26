@@ -22,9 +22,10 @@ Play at **[vector-vials.pollinations.app](https://vector-vials.pollinations.app)
    too — the vectors decide, not a hard-coded answer list. Every puzzle also
    lists a reference brew, a threshold calibrated slightly below that brew's
    score against a common-word vocabulary.
-4. **Daily** deals one formula for everyone and resets at 00:00 UTC (progress is
-   stored locally in `localStorage`). **Practice** deals random formulas from the
-   pool whenever you want another round.
+4. **Daily** deals one formula for everyone and rolls over automatically at
+   00:00 UTC without a reload (progress is stored locally in `localStorage`).
+   **Practice** deals random formulas from the pool whenever you want another
+   round.
 
 The puzzle pool lives in `puzzles.js`; pure rules and vector helpers live in
 `game-logic.js` and `vector-math.js`.

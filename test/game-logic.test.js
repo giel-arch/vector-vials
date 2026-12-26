@@ -5,8 +5,10 @@ import {
     formatPercent,
     gradeFor,
     hashDate,
+    msUntilNextUtcMidnight,
     pickDaily,
     resolveStatus,
+    utcDateKey,
     validateGuess,
 } from "../game-logic.js";
 import { MAX_GUESSES, MODEL, PUZZLES } from "../puzzles.js";
@@ -47,6 +49,27 @@ test("hashDate is stable and pickDaily is deterministic", () => {
     assert.equal(hashDate("2026-12-22"), 1176776296);
     assert.equal(pickDaily("2026-12-22"), pickDaily("2026-12-22"));
     assert.ok(PUZZLES.includes(pickDaily("2026-12-22")));
+});
+
+test("utcDateKey and msUntilNextUtcMidnight follow the UTC day boundary", () => {
+    assert.equal(utcDateKey(new Date("2026-12-26T23:59:59.999Z")), "2026-12-26");
+    assert.equal(utcDateKey(new Date("2026-12-27T00:00:00.000Z")), "2026-12-27");
+    assert.equal(
+        utcDateKey(new Date("2026-12-27T00:30:00+07:00")),
+        "2026-12-26",
+    );
+    assert.equal(
+        msUntilNextUtcMidnight(new Date("2026-12-26T23:59:59.500Z")),
+        500,
+    );
+    assert.equal(
+        msUntilNextUtcMidnight(new Date("2026-12-26T00:00:00Z")),
+        86400000,
+    );
+    assert.equal(
+        msUntilNextUtcMidnight(new Date("2026-12-31T23:59:59Z")),
+        1000,
+    );
 });
 
 test("cleanWord trims and collapses whitespace", () => {

@@ -13,6 +13,19 @@ export function pickDaily(dateKey, puzzles = PUZZLES) {
     return puzzles[hashDate(dateKey) % puzzles.length];
 }
 
+export function utcDateKey(date = new Date()) {
+    return date.toISOString().slice(0, 10);
+}
+
+export function msUntilNextUtcMidnight(date = new Date()) {
+    const nextMidnight = Date.UTC(
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate() + 1,
+    );
+    return nextMidnight - date.getTime();
+}
+
 export function cleanWord(value) {
     return String(value ?? "")
         .trim()
